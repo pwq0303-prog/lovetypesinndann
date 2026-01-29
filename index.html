@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ラブタイプ診断</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+    body {
+        font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+        background: linear-gradient(135deg, #ffeef8 0%, #ffe8f5 100%);
+        min-height: 100vh;
+        padding: 20px;
+    }
+
+    .container {
+        max-width: 600px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 10px 40px rgba(255, 105, 180, 0.2);
+    }
+
+    h1 {
+        color: #ff69b4;
+        text-align: center;
+        margin-bottom: 30px;
+        font-size: 28px;
+    }
+
+    .start-screen, .question-screen, .result-screen {
+        display: none;
+    }
+
+    .start-screen.active, .question-screen.active, .result-screen.active {
+        display: block;
+    }
+
+    .intro {
+        text-align: center;
+        margin-bottom: 30px;
+        line-height: 1.8;
+        color: #333;
+    }
+
+    .type-icons {
+        font-size: 60px;
+        text-align: center;
+        margin: 30px 0;
+    }
+
+    .btn {
+        background: linear-gradient(135deg, #ff69b4 0%, #ff1493 100%);
+        color: white;
+        border: none;
+        padding: 20px 50px;
+        font-size: 20px;
+        border-radius: 30px;
+        cursor: pointer;
+        display: block;
+        margin: 20px auto;
+        transition: transform 0.2s;
+        -webkit-tap-highlight-color: rgba(255, 105, 180, 0.3);
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+        min-height: 60px;
+        min-width: 200px;
+    }
+
+    .btn:hover {
+        transform: scale(1.05);
+    }
+
+    .btn:active {
+        transform: scale(0.98);
+    }
+
+    .question {
+        margin-bottom: 30px;
+    }
+
+    .question-text {
+        font-size: 20px;
+        color: #333;
+        margin-bottom: 20px;
+        font-weight: bold;
+    }
+
+    .options {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .option {
+        background: #f8f8f8;
+        border: 2px solid #e0e0e0;
+        padding: 20px 25px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-align: left;
+        -webkit-tap-highlight-color: rgba(255, 105, 180, 0.3);
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+        min-height: 60px;
+        display: flex;
+        align-items: center;
+    }
+
+    .option:hover {
+        background: #fff0f8;
+        border-color: #ff69b4;
+    }
+
+    .option.selected {
+        background: #fff0f8;
+        border-color: #ff69b4;
+        font-weight: bold;
+    }
+
+    .progress {
+        text-align: center;
+        color: #666;
+        margin-bottom: 20px;
+        font-size: 14px;
+    }
+
+    .result-container {
+        text-align: center;
+    }
+
+    .result-icon {
+        font-size: 80px;
+        margin: 20px 0;
+    }
+
+    .result-type {
+        font-size: 32px;
+        color: #ff69b4;
+        margin: 20px 0;
+        font-weight: bold;
+    }
+
+    .result-comment {
+        font-size: 18px;
+        color: #333;
+        margin: 20px 0;
+        line-height: 1.8;
+        padding: 20px;
+        background: #fff9fc;
+        border-radius: 10px;
+    }
+
+    .note-link {
+        display: inline-block;
+        background: #41c9b4;
+        color: white;
+        padding: 15px 30px;
+        border-radius: 30px;
+        text-decoration: none;
+        margin-top: 20px;
+        transition: transform 0.2s;
+    }
+
+    .note-link:hover {
+        transform: scale(1.05);
+    }
+
+    .restart-btn {
+        background: linear-gradient(135deg, #9370db 0%, #8a2be2 100%);
+        margin-top: 15px;
+    }
+</style>
+
+</head>
+<body>
+    <div class="container">
+        <h1>💕 ラブタイプ診断 💕</h1>
+
+    <!-- スタート画面 -->
+    <div class="start-screen active" id="start-screen">
+        <div class="intro">
+            <p>あなたの恋愛タイプを診断します！</p>
+            <div class="type-icons">🐶 👾</div>
+            <p>忠犬ハチ公タイプ？<br>それとも恋愛モンスタータイプ？</p>
+            <p style="margin-top: 20px;">さらに、溺愛系・魅惑系・堅実系・自立系の<br>4つのサブタイプも診断します</p>
+        </div>
+        <button class="btn" id="start-btn">診断スタート</button>
+    </div>
+
+    <!-- 質問画面 -->
+    <div class="question-screen" id="question-screen">
+        <div class="progress">質問 <span id="current-q">1</span> / <span id="total-q">10</span></div>
+        <div class="question">
+            <div class="question-text" id="question-text"></div>
+            <div class="options" id="options"></div>
+        </div>
+    </div>
+
+    <!-- 結果画面 -->
+    <div class="result-screen" id="result-screen">
+        <div class="result-container">
+            <div class="result-icon" id="result-icon"></div>
+            <div class="result-type" id="result-type"></div>
+            <div class="result-comment" id="result-comment"></div>
+            <a class="note-link" id="note-link" target="_blank">診断結果を詳しく見る →</a>
+            <button class="btn restart-btn" id="restart-btn">もう一度診断する</button>
+        </div>
+    </div>
+</div>
+
+<script>
+
+var questions = [
+{
+text: “恋人との連絡頻度は？”,
+options: [
+{ text: “常に連絡を取り合いたい”, hachiko: 2, monster: 0, doting: 2, charm: 0, stable: 0, independent: 0 },
+{ text: “1日数回は連絡したい”, hachiko: 1, monster: 0, doting: 1, charm: 0, stable: 1, independent: 0 },
+{ text: “お互いのペースで適度に”, hachiko: 0, monster: 1, doting: 0, charm: 0, stable: 1, independent: 1 },
+{ text: “必要な時だけでいい”, hachiko: 0, monster: 2, doting: 0, charm: 0, stable: 0, independent: 2 }
+]
+},
+{
+text: “デートの計画は？”,
+options: [
+{ text: “相手に全てお任せしたい”, hachiko: 2, monster: 0, doting: 1, charm: 1, stable: 0, independent: 0 },
+{ text: “相手の希望を優先する”, hachiko: 1, monster: 0, doting: 1, charm: 0, stable: 1, independent: 0 },
+{ text: “二人で相談して決める”, hachiko: 0, monster: 1, doting: 0, charm: 0, stable: 2, independent: 1 },
+{ text: “自分で企画したい”, hachiko: 0, monster: 2, doting: 0, charm: 1, stable: 0, independent: 2 }
+]
+},
+{
+text: “恋人が忙しい時は？”,
+options: [
+{ text: “寂しくて待てない”, hachiko: 2, monster: 0, doting: 2, charm: 0, stable: 0, independent: 0 },
+{ text: “待つけど連絡は欲しい”, hachiko: 1, monster: 0, doting: 1, charm: 1, stable: 0, independent: 0 },
+{ text: “応援しながら待つ”, hachiko: 1, monster: 1, doting: 0, charm: 0, stable: 2, independent: 1 },
+{ text: “自分の時間を楽しむ”, hachiko: 0, monster: 2, doting: 0, charm: 0, stable: 1, independent: 2 }
+]
+},
+{
+text: “恋愛での自分の立ち位置は？”,
+options: [
+{ text: “尽くす側でいたい”, hachiko: 2, monster: 0, doting: 2, charm: 0, stable: 0, independent: 0 },
+{ text: “支え合いたい”, hachiko: 1, monster: 0, doting: 0, charm: 0, stable: 2, independent: 0 },
+{ text: “対等な関係が良い”, hachiko: 0, monster: 1, doting: 0, charm: 0, stable: 1, independent: 2 },
+{ text: “リードしたい”, hachiko: 0, monster: 2, doting: 0, charm: 2, stable: 0, independent: 1 }
+]
+},
+{
+text: “嫉妬について”,
+options: [
+{ text: “すぐに嫉妬してしまう”, hachiko: 2, monster: 0, doting: 2, charm: 1, stable: 0, independent: 0 },
+{ text: “時々嫉妬する”, hachiko: 1, monster: 0, doting: 1, charm: 1, stable: 1, independent: 0 },
+{ text: “あまり嫉妬しない”, hachiko: 0, monster: 1, doting: 0, charm: 0, stable: 1, independent: 1 },
+{ text: “ほとんど嫉妬しない”, hachiko: 0, monster: 2, doting: 0, charm: 0, stable: 0, independent: 2 }
+]
+},
+{
+text: “恋人との距離感は？”,
+options: [
+{ text: “いつも一緒にいたい”, hachiko: 2, monster: 0, doting: 2, charm: 0, stable: 0, independent: 0 },
+{ text: “頻繁に会いたい”, hachiko: 1, monster: 0, doting: 1, charm: 1, stable: 1, independent: 0 },
+{ text: “適度な距離が心地良い”, hachiko: 0, monster: 1, doting: 0, charm: 0, stable: 2, independent: 1 },
+{ text: “お互い自由でいたい”, hachiko: 0, monster: 2, doting: 0, charm: 0, stable: 0, independent: 2 }
+]
+},
+{
+text: “愛情表現は？”,
+options: [
+{ text: “言葉でたくさん伝える”, hachiko: 2, monster: 0, doting: 2, charm: 1, stable: 0, independent: 0 },
+{ text: “行動で示す”, hachiko: 1, monster: 0, doting: 1, charm: 0, stable: 2, independent: 0 },
+{ text: “控えめに伝える”, hachiko: 0, monster: 1, doting: 0, charm: 1, stable: 1, independent: 1 },
+{ text: “あまり表現しない”, hachiko: 0, monster: 2, doting: 0, charm: 0, stable: 0, independent: 2 }
+]
+},
+{
+text: “喧嘩した時は？”,
+options: [
+{ text: “すぐに謝る”, hachiko: 2, monster: 0, doting: 2, charm: 0, stable: 0, independent: 0 },
+{ text: “話し合って解決”, hachiko: 1, monster: 0, doting: 0, charm: 0, stable: 2, independent: 0 },
+{ text: “冷静になる時間が必要”, hachiko: 0, monster: 1, doting: 0, charm: 1, stable: 1, independent: 1 },
+{ text: “自分の意見を通したい”, hachiko: 0, monster: 2, doting: 0, charm: 2, stable: 0, independent: 2 }
+]
+},
+{
+text: “理想のデートは？”,
+options: [
+{ text: “二人きりでのんびり”, hachiko: 2, monster: 0, doting: 2, charm: 0, stable: 1, independent: 0 },
+{ text: “お洒落なレストラン”, hachiko: 0, monster: 1, doting: 0, charm: 2, stable: 1, independent: 0 },
+{ text: “アクティブに遊ぶ”, hachiko: 0, monster: 2, doting: 0, charm: 1, stable: 0, independent: 1 },
+{ text: “それぞれ好きなことをする”, hachiko: 0, monster: 2, doting: 0, charm: 0, stable: 0, independent: 2 }
+]
+},
+{
+text: “恋愛における優先順位は？”,
+options: [
+{ text: “恋人が最優先”, hachiko: 2, monster: 0, doting: 2, charm: 0, stable: 0, independent: 0 },
+{ text: “恋人も大事だけど他も大切”, hachiko: 1, monster: 0, doting: 1, charm: 0, stable: 2, independent: 0 },
+{ text: “バランスを取る”, hachiko: 0, monster: 1, doting: 0, charm: 1, stable: 1, independent: 1 },
+{ text: “自分の人生が最優先”, hachiko: 0, monster: 2, doting: 0, charm: 0, stable: 0, independent: 2 }
+]
+}
+];
+
+var currentQuestion = 0;
+var scores = {
+hachiko: 0,
+monster: 0,
+doting: 0,
+charm: 0,
+stable: 0,
+independent: 0
+};
+
+function startDiagnosis() {
+document.getElementById(‘start-screen’).classList.remove(‘active’);
+document.getElementById(‘question-screen’).classList.add(‘active’);
+showQuestion();
+}
+
+function showQuestion() {
+var question = questions[currentQuestion];
+document.getElementById(‘current-q’).textContent = currentQuestion + 1;
+document.getElementById(‘total-q’).textContent = questions.length;
+document.getElementById(‘question-text’).textContent = question.text;
+
+```
+v
